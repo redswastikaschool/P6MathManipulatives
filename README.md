@@ -2,7 +2,7 @@
 
 Digital maths manipulatives and printable journals for Primary 6, in one website.
 
-**Website:** https://simplyjasper.github.io/P6MathManipulatives/
+**Website:** https://redswastikaschool.github.io/P6MathManipulatives/
 
 | Chapter | Files |
 |---|---|
