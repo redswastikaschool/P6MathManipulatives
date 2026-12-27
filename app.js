@@ -14,7 +14,7 @@ const SITE=[
 ];
 const CHAPTERS={},JOURNALS={},JOURNALS2={},JOURNALS3={};
 const SETS=[['','HP'],['2','MP'],['3','LP']];
-const $id=i=>document.getElementById(i),view=$id('view'),homeHTML=view.innerHTML;
+const $id=i=>document.getElementById(i),view=$id('view');
 const PANEL=`<main id="stage" aria-live="polite"></main>
 <aside id="panel" aria-label="Settings">
  <div class="ph"><b>Settings</b><button class="icon" id="hidePanel" aria-label="Hide settings" title="Hide settings">⟩</button></div>
@@ -51,13 +51,18 @@ function fitPanel(signal){
  new ResizeObserver(ask).observe(p);fit();document.fonts&&document.fonts.ready.then(ask);
 }
 
-/* The address after # says what to show: #home, #home-circles, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP) */
+/* The address after # says what to show: #home, #journals, #journals-mp, #circles-menu, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP) */
 function route(){
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  const c=SITE.find(c=>h===c.id||h.startsWith(c.id+'-'));
- if(!c){const p=SITE.find(c=>h==='home-'+c.id);if(p)last=p;return{v:'home'}}
- last=c;
- const rest=h.slice(c.id.length+1),j=/^journal([23])?(?:-([a-d]))?$/.exec(rest);
+ if(!c){
+  const x=SETS.find(x=>h==='journals-'+x[1].toLowerCase()),p=SITE.find(c=>h==='home-'+c.id);
+  if(x)level=x;
+  return h==='journals'||x?{v:'journals'}:p?{v:'menu',c:p}:{v:'home'};
+ }
+ const rest=h.slice(c.id.length+1)
+ ,j=/^journal([23])?(?:-([a-d]))?$/.exec(rest);
+ if(rest==='menu')return{v:'menu',c};
  return j?{v:'journal',c,s:j[1]||'',l:j[2]||''}:{v:'chapter',c,tool:rest};
 }
 /* every file is asked for with the version of app.js in index.html, so a browser cannot mix old and new files */
@@ -74,20 +79,20 @@ let answers=false; /* stays on from one journal to the next */
 let now='',ticket=0,ctl=new AbortController();
 async function show(){
  const r=route(),key=r.v+(r.c?r.c.n:'')+(r.s?'s'+r.s:'');
- if(key===now){if(r.v==='journal')drawJournal(r);if(r.v==='home')drawHome();return}
+ if(key===now){if(r.v==='journal')drawJournal(r);if(r.v==='journals')drawHome(r);return}
  const t=++ticket;let l;
  try{
-  const files=r.v==='home'?['home.css']:r.v==='journal'?['journal.css',`journals/${{2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
+  const files=/^(home|menu|journals)$/.test(r.v)?['home.css']:r.v==='journal'?['journal.css',`journals/${{2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
   [l]=await Promise.all([addSheet(files[0]),files[1]&&addScript(files[1])]);
  }catch(e){if(t===ticket)$id('note').textContent='This part did not load. Check the internet connection and reload the page.';return}
  if(t!==ticket){l.remove();return}
  ctl.abort();ctl=new AbortController();now=key;$id('note').textContent='';
  if(r.v!=='journal')answers=false;
  document.body.className=r.v;document.body.classList.toggle('key',answers);useSheet(l);scrollTo(0,0);
- document.title=(r.c?r.c.t+(r.v==='journal'?' journals':'')+' · ':'')+'P6 Math Manipulatives';
- if(r.v==='home')view.innerHTML=homeHTML,drawHome();
- else if(r.v==='journal')openJournal(r);
- else openChapter(r.c);
+ document.title=(r.c?r.c.t+(r.v==='journal'?' journals':'')+' · ':r.v==='journals'?'Journals · ':'')+'P6 Math Manipulatives';
+ if(r.v==='journal')openJournal(r);
+ else if(r.v==='chapter')openChapter(r.c);
+ else drawHome(r);
 }
 function openChapter(c){
  view.innerHTML=PANEL;$id('goJournal').href=`#${c.id}-journal`;
@@ -105,21 +110,28 @@ function openChapter(c){
  fitPanel(signal);
  if(!route().tool)location.replace(`#${c.id}-${$id('tool').value}`); /* so the Back button returns here */
 }
-/* the home page shows one open chapter: #home-ratio, or the chapter that was open last */
-let last=SITE[0];
-function drawHome(){
- const c=last,el=$id('open');
- document.querySelectorAll('.tab').forEach(a=>a.id==='c-'+c.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
- el.dataset.c=c.id;
- el.innerHTML=`<div class="head"><div><p>Chapter ${c.n}</p><h2>${c.t}</h2></div>${$id('c-'+c.id).querySelector('svg').outerHTML}</div>
- <h3>Manipulatives</h3><ul class="tools">${c.tools.map(([s,l])=>`<li><a href="#${c.id}-${s}">${l}</a></li>`).join('')}</ul>
- <h3>Journals to print</h3><ul class="jr">${c.journals.map(j=>`<li><b>${j[0]}</b><span>${j.slice(2)}</span>${SETS.map(([s,t])=>`<a href="#${c.id}-journal${s}-${j[0].toLowerCase()}" aria-label="${t} Journal ${j}">${t}</a>`).join('')}</li>`).join('')}</ul>`;
+/* The home page, the menu of one chapter and the list of journals */
+const pic=c=>`<div class="pic" data-c="${c.id}" aria-hidden="true">${$id('pics').content.querySelector(`[data-c="${c.id}"]`).innerHTML}</div>`;
+const page=(on,body)=>`<header class="site"><div><a class="name" href="#home">P6 Math Manipulatives</a>
+ <nav aria-label="Main">${[['home','Chapters'],['journals','Journals']].map(([h,t])=>`<a href="#${h}"${h===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div></header><main class="wrap">${body}</main>`;
+let level=SETS[0]; /* the set that was chosen last in the list of journals */
+const ABOUT={HP:'Open exploration, then a challenge page.',MP:'Worked examples and guided steps, then practice.',LP:'A warm-up and small steps, with examples done for you.'};
+function drawHome(r){
+ view.innerHTML=r.v==='menu'?page('home',`<a class="back" href="#home">‹ All chapters</a>
+  <div class="title"><div><h1>${r.c.t}</h1><p>Chapter ${r.c.n}</p></div><a class="btn" href="#journals">Journals to print</a></div>
+  <div class="detail">${pic(r.c)}<ul class="list">${r.c.tools.map(([s,l])=>`<li><a href="#${r.c.id}-${s}">${l}</a></li>`).join('')}</ul></div>`)
+ :r.v==='journals'?page('journals',`<div class="title"><div><h1>Journals to print</h1><p>${level[1]}: ${ABOUT[level[1]]}</p></div>
+  <div class="sets" role="group" aria-label="Journal set">${SETS.map(x=>`<a href="#journals-${x[1].toLowerCase()}"${x===level?' aria-current="true"':''}>${x[1]}</a>`).join('')}</div></div>
+  <table><thead><tr><th scope="col">Chapter</th>${['A','B','C','D'].map(l=>`<th scope="col">Journal ${l}</th>`).join('')}</tr></thead>
+  <tbody>${SITE.map(c=>`<tr><th scope="row">${c.n}. ${c.t}</th>${c.journals.map(j=>`<td><a href="#${c.id}-journal${level[0]}-${j[0].toLowerCase()}"><b>${j[0]}</b>${j.slice(2)}</a></td>`).join('')}</tr>`).join('')}</tbody></table>`)
+ :page('home',`<div class="title"><h1>Chapters</h1></div>
+  <ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`);
 }
 /* printing is blocked when the page is shown inside another page */
 const framed=(()=>{try{return self!==top}catch(e){return true}})();
 function openJournal(r){
  const jn='journal'+r.s;
- view.innerHTML=`<header class="bar"><a class="b" href="#home">All chapters</a><a class="b" href="#${r.c.id}">Manipulatives</a>
+ view.innerHTML=`<header class="bar"><a class="b" href="#journals">All journals</a><a class="b" href="#${r.c.id}-menu">Manipulatives</a>
  <label>Chapter <select id="jc">${SITE.map(c=>`<option value="${c.id}"${c===r.c?' selected':''}>${c.n}: ${c.t}</option>`).join('')}</select></label>
  <span class="sets" role="group" aria-label="Journal set">${SETS.map(([s,t])=>`<a class="b" data-s="${s}" href="#${r.c.id}-journal${s}-${r.l||'a'}"${s===r.s?' aria-current="true"':''}>${t}</a>`).join('')}</span>
  <nav aria-label="Journals">${r.c.journals.map(j=>`<a class="b" data-l="${j[0].toLowerCase()}" href="#${r.c.id}-${jn}-${j[0].toLowerCase()}">${j}</a>`).join('')}</nav>
@@ -140,5 +152,4 @@ function drawJournal(r){
  if(!framed)$id('p1').textContent=`Print Journal ${l.toUpperCase()}`;
 }
 addEventListener('hashchange',show);
-if(route().v==='home'){drawHome();now='home'}else view.innerHTML='';
 show();

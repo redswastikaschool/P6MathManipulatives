@@ -23,6 +23,7 @@ Add one of these to the end of the website address:
 
 - `#circles` opens a chapter
 - `#circles-area-of-a-circle` opens one manipulative
+- `#journals` opens the list of journals, `#circles-menu` the list of manipulatives in a chapter
 - `#circles-journal-b` opens the HP Journal B
 - `#circles-journal2-b` opens the MP Journal B
 - `#circles-journal3-b` opens the LP Journal B
