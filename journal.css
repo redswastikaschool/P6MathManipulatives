@@ -17,7 +17,7 @@ body{margin:0;background:#dfe3ea;color:#1b1d24;font-family:Lexend,system-ui,sans
  body{background:#fff}#sheets{display:block;padding:0}
  .sheet{--z:1;break-after:page;break-inside:avoid;height:1122px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.sheet:last-child{break-after:auto}
 }
-/* MP and LP answers: hidden until the answers button is on */
+/* Answers: hidden until the answers button is on */
 .an{visibility:hidden}.kt{display:none}.key .an{visibility:visible}.key .kt{display:block}
 .sets{display:flex}.sets .b{border-radius:0;margin-left:-1px;font-weight:600}.sets .b:first-child{border-radius:10px 0 0 10px}.sets .b:last-child{border-radius:0 10px 10px 0}
 .b[aria-pressed=true]{background:#c2185b;border-color:#c2185b;color:#fff}

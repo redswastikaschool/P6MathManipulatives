@@ -1,6 +1,7 @@
 /* P6 Math Manipulatives: home page, chapter pages and journals.
    To add a chapter: add a line to SITE, then chapters/<id>.css, chapters/<id>.js, journals/<id>.js (HP), journals/mp/<id>.js and journals/lp/<id>.js.
-   In the MP and LP journals, answers have the class "an" and show when the body has the class "key". */
+   In the journals, answers have the class "an" and show when the body has the class "key".
+   After any change to the site, change the number after ?v= in index.html (3 places). */
 const SITE=[
  {"n": 1, "id": "fractions", "t": "Fractions", "tools": [["share-a-fraction", "Share a fraction"], ["groups-in-whole-numbers", "Groups in whole numbers"], ["groups-in-a-fraction", "Groups in a fraction"], ["fraction-strips", "Fraction strips"], ["turn-the-divisor-over", "Turn the divisor over"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Fraction ÷ whole", "B Whole ÷ fraction", "C Fraction ÷ fraction", "D Word problems"]},
  {"n": 2, "id": "ratio", "t": "Ratio", "tools": [["compare-quantities", "Compare quantities"], ["equivalent-ratios", "Equivalent ratios"], ["ratio-table", "Ratio table"], ["missing-numbers", "Missing numbers"], ["join-two-ratios", "Join two ratios"], ["ratio-and-fraction", "Ratio and fraction"], ["length-and-area", "Length and area"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Equivalent ratios", "B Joining two ratios", "C Ratio and fraction", "D Word problems"]},
@@ -50,25 +51,30 @@ function fitPanel(signal){
  new ResizeObserver(ask).observe(p);fit();document.fonts&&document.fonts.ready.then(ask);
 }
 
-/* The address after # says what to show: #home, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP) */
+/* The address after # says what to show: #home, #home-circles, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP) */
 function route(){
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  const c=SITE.find(c=>h===c.id||h.startsWith(c.id+'-'));
- if(!c)return{v:'home'};
+ if(!c){const p=SITE.find(c=>h==='home-'+c.id);if(p)last=p;return{v:'home'}}
+ last=c;
  const rest=h.slice(c.id.length+1),j=/^journal([23])?(?:-([a-d]))?$/.exec(rest);
  return j?{v:'journal',c,s:j[1]||'',l:j[2]||''}:{v:'chapter',c,tool:rest};
 }
+/* every file is asked for with the version of app.js in index.html, so a browser cannot mix old and new files */
+const V=(document.currentScript.src.split('?')[1]||'');
+const ver=f=>V?f+'?'+V:f;
 const loaded={};
-const addScript=src=>loaded[src]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete loaded[src];s.remove();no(new Error(src))};document.body.append(s)});
+const addScript=src=>loaded[src]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=ver(src);s.onload=ok;s.onerror=()=>{delete loaded[src];s.remove();no(new Error(src))};document.body.append(s)});
 /* one style sheet at a time, swapped only when the new one has arrived */
 let sheet=$id('sheet');
-const addSheet=href=>new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.media='not all';l.onload=()=>ok(l);l.onerror=()=>{l.remove();no(new Error(href))};document.head.append(l)});
+const addSheet=href=>new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=ver(href);l.media='not all';l.onload=()=>ok(l);l.onerror=()=>{l.remove();no(new Error(href))};document.head.append(l)});
 const useSheet=l=>{l.media='all';sheet.remove();sheet=l};
 
+let answers=false; /* stays on from one journal to the next */
 let now='',ticket=0,ctl=new AbortController();
 async function show(){
  const r=route(),key=r.v+(r.c?r.c.n:'')+(r.s?'s'+r.s:'');
- if(key===now){if(r.v==='journal')drawJournal(r);return}
+ if(key===now){if(r.v==='journal')drawJournal(r);if(r.v==='home')drawHome();return}
  const t=++ticket;let l;
  try{
   const files=r.v==='home'?['home.css']:r.v==='journal'?['journal.css',`journals/${{2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
@@ -76,7 +82,8 @@ async function show(){
  }catch(e){if(t===ticket)$id('note').textContent='This part did not load. Check the internet connection and reload the page.';return}
  if(t!==ticket){l.remove();return}
  ctl.abort();ctl=new AbortController();now=key;$id('note').textContent='';
- document.body.className=r.v;useSheet(l);scrollTo(0,0);
+ if(r.v!=='journal')answers=false;
+ document.body.className=r.v;document.body.classList.toggle('key',answers);useSheet(l);scrollTo(0,0);
  document.title=(r.c?r.c.t+(r.v==='journal'?' journals':'')+' · ':'')+'P6 Math Manipulatives';
  if(r.v==='home')view.innerHTML=homeHTML,drawHome();
  else if(r.v==='journal')openJournal(r);
@@ -98,12 +105,15 @@ function openChapter(c){
  fitPanel(signal);
  if(!route().tool)location.replace(`#${c.id}-${$id('tool').value}`); /* so the Back button returns here */
 }
+/* the home page shows one open chapter: #home-ratio, or the chapter that was open last */
+let last=SITE[0];
 function drawHome(){
- for(const c of SITE){
-  const el=$id('c-'+c.id);
-  el.querySelector('.tools').innerHTML=c.tools.map(([s,l])=>`<li><a href="#${c.id}-${s}">${l}</a></li>`).join('');
-  el.querySelector('.jr').innerHTML=c.journals.map(j=>`<li><b>${j[0]}</b><span>${j.slice(2)}</span>${SETS.map(([s,t])=>`<a href="#${c.id}-journal${s}-${j[0].toLowerCase()}" aria-label="${t} Journal ${j}">${t}</a>`).join('')}</li>`).join('');
- }
+ const c=last,el=$id('open');
+ document.querySelectorAll('.tab').forEach(a=>a.id==='c-'+c.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+ el.dataset.c=c.id;
+ el.innerHTML=`<div class="head"><div><p>Chapter ${c.n}</p><h2>${c.t}</h2></div>${$id('c-'+c.id).querySelector('svg').outerHTML}</div>
+ <h3>Manipulatives</h3><ul class="tools">${c.tools.map(([s,l])=>`<li><a href="#${c.id}-${s}">${l}</a></li>`).join('')}</ul>
+ <h3>Journals to print</h3><ul class="jr">${c.journals.map(j=>`<li><b>${j[0]}</b><span>${j.slice(2)}</span>${SETS.map(([s,t])=>`<a href="#${c.id}-journal${s}-${j[0].toLowerCase()}" aria-label="${t} Journal ${j}">${t}</a>`).join('')}</li>`).join('')}</ul>`;
 }
 /* printing is blocked when the page is shown inside another page */
 const framed=(()=>{try{return self!==top}catch(e){return true}})();
@@ -113,10 +123,11 @@ function openJournal(r){
  <label>Chapter <select id="jc">${SITE.map(c=>`<option value="${c.id}"${c===r.c?' selected':''}>${c.n}: ${c.t}</option>`).join('')}</select></label>
  <span class="sets" role="group" aria-label="Journal set">${SETS.map(([s,t])=>`<a class="b" data-s="${s}" href="#${r.c.id}-journal${s}-${r.l||'a'}"${s===r.s?' aria-current="true"':''}>${t}</a>`).join('')}</span>
  <nav aria-label="Journals">${r.c.journals.map(j=>`<a class="b" data-l="${j[0].toLowerCase()}" href="#${r.c.id}-${jn}-${j[0].toLowerCase()}">${j}</a>`).join('')}</nav>
- ${r.s?'<button class="b" id="key" aria-pressed="false">Show answers</button>':''}
+ <button class="b" id="key"></button>
  ${framed?'':'<span class="pr"><button class="b go" id="p1"></button><button class="b" id="pA">Print all 4</button></span>'}</header><main id="sheets"></main>`;
  $id('jc').addEventListener('change',e=>{location.hash=e.target.value+'-'+jn});
- if(r.s)$id('key').addEventListener('click',e=>{const on=document.body.classList.toggle('key');e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Hide answers':'Show answers'});
+ const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide answers':'Show answers'};
+ key.addEventListener('click',()=>{answers=!answers;draw()});draw();
  if(!framed){$id('p1').addEventListener('click',()=>print());$id('pA').addEventListener('click',()=>{put(r.c,'',r.s);addEventListener('afterprint',()=>drawJournal(route()),{once:true});print()})}
  drawJournal(r);
 }

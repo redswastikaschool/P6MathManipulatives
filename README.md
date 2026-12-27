@@ -35,6 +35,10 @@ All three sets cover the same lessons.
 - **MP** has worked examples, guided steps and practice.
 - **LP** has a warm-up, smaller steps and examples that are done for you.
 
-MP and LP have a **Show answers** button. When answers are showing, printing gives the answer key.
+All three sets have a **Show answers** button. When answers are showing, printing gives the answer key.
+
+## After any change
+
+Change the number after `?v=` in `index.html` (3 places). Browsers then load the new files instead of old saved ones.
 
 © 2027 Jasper Ang
