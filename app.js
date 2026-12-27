@@ -1,5 +1,5 @@
 /* P6 Math Manipulatives: home page, chapter pages and journals.
-   To add a chapter: add a line to SITE, then chapters/<id>.css, chapters/<id>.js, journals/<id>.js (HP), journals/mp/<id>.js and journals/lp/<id>.js.
+   To add a chapter: add a line to SITE, then chapters/<id>.css, chapters/<id>.js, journals/<id>.js (HP), journals/original/<id>.js, journals/mp/<id>.js and journals/lp/<id>.js.
    In the journals, answers have the class "an" and show when the body has the class "key".
    After any change to the site, change the number after ?v= in index.html (3 places). */
 const SITE=[
@@ -12,8 +12,8 @@ const SITE=[
  {"n": 7, "id": "average", "t": "Average", "tools": [["even-out-the-cubes", "Even out the cubes"], ["even-out-the-water", "Even out the water"], ["find-the-average", "Find the average"], ["average-from-a-graph", "Average from a graph"], ["numbers-in-a-pattern", "Numbers in a pattern"], ["total-average-and-number", "Total, average and number"], ["one-joins-or-leaves", "One joins or leaves"], ["two-groups", "Two groups"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A What average means", "B Total, average and number", "C One joins or leaves", "D Two groups"]},
  {"n": 8, "id": "algebra", "t": "Algebra", "tools": [["what-is-in-the-box", "What is in the box?"], ["words-to-expressions", "Words to expressions"], ["simplify-with-tiles", "Simplify with tiles"], ["find-the-value", "Find the value"], ["balance-the-equation", "Balance the equation"], ["solve-with-a-bar-model", "Solve with a bar model"], ["cash-register", "Cash register"], ["magic-square", "Magic square"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Write expressions", "B Simplify", "C Find the value", "D Solve equations"]}
 ];
-const CHAPTERS={},JOURNALS={},JOURNALS2={},JOURNALS3={};
-const SETS=[['','HP'],['2','MP'],['3','LP']];
+const CHAPTERS={},JOURNALS={},JOURNALS1={},JOURNALS2={},JOURNALS3={};
+const SETS=[['','HP'],['2','MP'],['3','LP']],OLD=['1','Original']; /* OLD: the first journals, reached from a link under the list */
 const $id=i=>document.getElementById(i),view=$id('view');
 const PANEL=`<main id="stage" aria-live="polite"></main>
 <aside id="panel" aria-label="Settings">
@@ -56,12 +56,12 @@ function route(){
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  const c=SITE.find(c=>h===c.id||h.startsWith(c.id+'-'));
  if(!c){
-  const x=SETS.find(x=>h==='journals-'+x[1].toLowerCase()),p=SITE.find(c=>h==='home-'+c.id);
+  const x=[...SETS,OLD].find(x=>h==='journals-'+x[1].toLowerCase()),p=SITE.find(c=>h==='home-'+c.id);
   if(x)level=x;
   return h==='journals'||x?{v:'journals'}:p?{v:'menu',c:p}:{v:'home'};
  }
  const rest=h.slice(c.id.length+1)
- ,j=/^journal([23])?(?:-([a-d]))?$/.exec(rest);
+ ,j=/^journal([123])?(?:-([a-d]))?$/.exec(rest);
  if(rest==='menu')return{v:'menu',c};
  return j?{v:'journal',c,s:j[1]||'',l:j[2]||''}:{v:'chapter',c,tool:rest};
 }
@@ -82,7 +82,7 @@ async function show(){
  if(key===now){if(r.v==='journal')drawJournal(r);if(r.v==='journals')drawHome(r);return}
  const t=++ticket;let l;
  try{
-  const files=/^(home|menu|journals)$/.test(r.v)?['home.css']:r.v==='journal'?['journal.css',`journals/${{2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
+  const files=/^(home|menu|journals)$/.test(r.v)?['home.css']:r.v==='journal'?['journal.css',`journals/${{1:'original/',2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
   [l]=await Promise.all([addSheet(files[0]),files[1]&&addScript(files[1])]);
  }catch(e){if(t===ticket)$id('note').textContent='This part did not load. Check the internet connection and reload the page.';return}
  if(t!==ticket){l.remove();return}
@@ -115,7 +115,7 @@ const pic=c=>`<div class="pic" data-c="${c.id}" aria-hidden="true">${$id('pics')
 const page=(on,body)=>`<header class="site"><div><a class="name" href="#home">P6 Math Manipulatives</a>
  <nav aria-label="Main">${[['home','Chapters'],['journals','Journals']].map(([h,t])=>`<a href="#${h}"${h===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div></header><main class="wrap">${body}</main>`;
 let level=SETS[0]; /* the set that was chosen last in the list of journals */
-const ABOUT={HP:'Open exploration, then a challenge page.',MP:'Worked examples and guided steps, then practice.',LP:'A warm-up and small steps, with examples done for you.'};
+const ABOUT={HP:'Worked examples and harder guided steps, then a challenge page.',Original:'The first set, with open exploration and a challenge page.',MP:'Worked examples and guided steps, then practice.',LP:'A warm-up and small steps, with examples done for you.'};
 function drawHome(r){
  view.innerHTML=r.v==='menu'?page('home',`<a class="back" href="#home">‹ All chapters</a>
   <div class="title"><div><h1>${r.c.t}</h1><p>Chapter ${r.c.n}</p></div><a class="btn" href="#journals">Journals to print</a></div>
@@ -123,7 +123,7 @@ function drawHome(r){
  :r.v==='journals'?page('journals',`<div class="title"><div><h1>Journals to print</h1><p>${level[1]}: ${ABOUT[level[1]]}</p></div>
   <div class="sets" role="group" aria-label="Journal set">${SETS.map(x=>`<a href="#journals-${x[1].toLowerCase()}"${x===level?' aria-current="true"':''}>${x[1]}</a>`).join('')}</div></div>
   <table><thead><tr><th scope="col">Chapter</th>${['A','B','C','D'].map(l=>`<th scope="col">Journal ${l}</th>`).join('')}</tr></thead>
-  <tbody>${SITE.map(c=>`<tr><th scope="row">${c.n}. ${c.t}</th>${c.journals.map(j=>`<td><a href="#${c.id}-journal${level[0]}-${j[0].toLowerCase()}"><b>${j[0]}</b>${j.slice(2)}</a></td>`).join('')}</tr>`).join('')}</tbody></table>`)
+  <tbody>${SITE.map(c=>`<tr><th scope="row">${c.n}. ${c.t}</th>${c.journals.map(j=>`<td><a href="#${c.id}-journal${level[0]}-${j[0].toLowerCase()}"><b>${j[0]}</b>${j.slice(2)}</a></td>`).join('')}</tr>`).join('')}</tbody></table>${level===OLD?'':'<p class="old"><a href="#journals-original">Original journals</a></p>'}`)
  :page('home',`<div class="title"><h1>Chapters</h1></div>
   <ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`);
 }
@@ -143,7 +143,7 @@ function openJournal(r){
  if(!framed){$id('p1').addEventListener('click',()=>print());$id('pA').addEventListener('click',()=>{put(r.c,'',r.s);addEventListener('afterprint',()=>drawJournal(route()),{once:true});print()})}
  drawJournal(r);
 }
-const put=(c,l,s)=>{$id('sheets').innerHTML=({2:JOURNALS2,3:JOURNALS3}[s]||JOURNALS)[c.n].filter(j=>!l||j.name[0].toLowerCase()===l).flatMap(j=>j.pages).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
+const put=(c,l,s)=>{$id('sheets').innerHTML=({1:JOURNALS1,2:JOURNALS2,3:JOURNALS3}[s]||JOURNALS)[c.n].filter(j=>!l||j.name[0].toLowerCase()===l).flatMap(j=>j.pages).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
 function drawJournal(r){
  if(r.v!=='journal'||!$id('sheets'))return;
  const l=r.l||'a';put(r.c,l,r.s);scrollTo(0,0);

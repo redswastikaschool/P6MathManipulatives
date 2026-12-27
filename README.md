@@ -32,11 +32,11 @@ Add one of these to the end of the website address:
 
 All three sets cover the same lessons.
 
-- **HP** has open exploration and a challenge page.
+- **HP** has worked examples, harder guided steps and a challenge page.
 - **MP** has worked examples, guided steps and practice.
 - **LP** has a warm-up, smaller steps and examples that are done for you.
 
-All three sets have a **Show answers** button. When answers are showing, printing gives the answer key.
+All three sets have a **Show answers** button. The first HP journals are kept in `journals/original` and open from a link under the list of journals (`#journals-original`). When answers are showing, printing gives the answer key.
 
 ## After any change
 
