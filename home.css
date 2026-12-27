@@ -15,8 +15,10 @@ h2 a{text-decoration:none}h2 span{display:block;font:500 15px/1.4 Lexend,sans-se
 h3{margin:16px 0 8px;font-size:15px;font-weight:600}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 li a{display:flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:12px;text-decoration:none;font-weight:500}
-.tools a{background:#fff}.jr a{border:2px solid #1b1d24;font-size:15px;gap:8px}
-.jr b{font:600 19px/1 Fredoka,Lexend,sans-serif}
+.tools a{background:#fff}
+.jr li{display:flex;align-items:stretch;border:2px solid #1b1d24;border-radius:12px;font-size:15px;font-weight:500;overflow:hidden}
+.jr b{align-self:center;padding-left:12px;font:600 19px/1 Fredoka,Lexend,sans-serif}.jr span{align-self:center;padding:6px 12px 6px 8px}
+.jr a{min-height:44px;min-width:46px;justify-content:center;padding:4px 8px;border-radius:0;border-left:1.5px solid #1b1d24;font-weight:600}.jr a:focus-visible{outline-offset:-4px}
 li a:hover{background:#1b1d24;color:#fff}
 #note:empty{display:none}#note{margin:0;padding:14px 24px;background:#1b1d24;color:#fff}
 @media(max-width:760px){.in{grid-template-columns:minmax(0,1fr);gap:16px}.pic svg{max-height:120px;width:auto;max-width:100%}.top,.ch{padding-inline:16px}}
