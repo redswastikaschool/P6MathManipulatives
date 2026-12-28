@@ -130,12 +130,50 @@ function drawHome(r){
  :page('home',`<div class="title"><h1>Chapters</h1></div>
   <ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`);
 }
-/* The print buttons open ready-made PDFs from pdf/, because print() does nothing in some iPad browsers and apps.
-   A new tab is used on computers, inside another page, and in the Home Screen app, which has no Back button. */
-const pdf=(id,f)=>{const a=$id(id);a.href=`pdf/${f}${answers?'-answers':''}.pdf?${V}`;
- const ipad=/apple/i.test(navigator.vendor)&&navigator.maxTouchPoints>0;
- if(framed||!ipad||navigator.standalone){a.target='_blank';a.rel='noopener'}};
-const pdfLinks=r=>{if(r.v!=='journal'||!$id('p1'))return;const l=r.l||'a',f=`${r.c.id}-${{1:'original',2:'mp',3:'lp'}[r.s]||'hp'}-`;pdf('p1',f+l);pdf('pA',f+'all');$id('p1').textContent=`Print Journal ${l.toUpperCase()} (PDF)`};
+/* Printing uses the ready-made PDFs in pdf/, and the page itself never changes to a PDF, because the Home Screen app has no Back button.
+   iPad, iPhone, Android: one button opens the share menu (Print, Save to Files). Computers: Print opens the print window, Export downloads.
+   "Open in new tab" is left out of the Home Screen app, where a new tab would replace the page. */
+const apple=/apple/i.test(navigator.vendor),tablet=apple&&navigator.maxTouchPoints>0||/android/i.test(navigator.userAgent);
+const installed=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let allFour=false,doc=null;
+const paperBar=pick=>`<span class="pr">${pick?'<select id="pw" aria-label="What to print"><option value=""></option><option value="all">All 4 journals</option></select>':''}
+ <button class="b go" id="pp">${tablet?'Print or save':'Print'}</button>${tablet?'':'<a class="b" id="px">Export PDF</a>'}${tablet&&installed?'':'<a class="b" id="po" target="_blank" rel="noopener">Open in new tab</a>'}</span><span id="pm" role="status"></span>`;
+const say=t=>{const m=$id('pm');if(m)m.innerHTML=t};
+/* the PDF that matches what is on the screen */
+function paper(r){
+ if(!$id('pp')||r.v!=='journal'&&r.v!=='task')return;
+ const l=(r.l||'a'),set={1:'original',2:'mp',3:'lp'}[r.s]||'hp',end=answers?'-answers':'';
+ if($id('pw')){$id('pw').options[0].textContent='Journal '+l.toUpperCase();$id('pw').value=allFour?'all':''}
+ const f=r.v==='task'?r.c.id+'-task':`${r.c.id}-${set}-${allFour?'all':l}`,url=`pdf/${f}${end}.pdf?${V}`;
+ const name=`P6 ${r.c.t} ${r.v==='task'?'Rich task':(set==='original'?'Original':set.toUpperCase())+(allFour?' Journals A to D':' Journal '+l.toUpperCase())}${answers?' answers':''}.pdf`;
+ say('');if($id('po'))$id('po').href=url;if($id('px')){$id('px').href=url;$id('px').download=name}
+ if(doc&&doc.url===url)return;
+ doc={url,name};if(tablet)load(doc).catch(()=>{});
+}
+/* fetched before the tap, so that the share menu opens at once */
+const load=d=>d.get=d.get||fetch(d.url).then(x=>{if(!x.ok)throw Error(x.status);return x.blob()}).then(b=>d.file=new File([b],d.name,{type:'application/pdf'})).catch(e=>{d.get=null;throw e});
+function paperOn(){
+ if($id('pw'))$id('pw').addEventListener('change',e=>{allFour=e.target.value==='all';paper(route())});
+ $id('pp').addEventListener('click',()=>tablet?share(doc):printPdf(doc));
+}
+async function share(d){
+ const other=installed?'Please open this site in Safari to print.':`<a href="${d.url}" target="_blank" rel="noopener">Open the PDF in a new tab</a>`;
+ try{
+  if(!d.file){say('Getting the PDF…');await load(d);say('')}
+  if(!navigator.canShare||!navigator.canShare({files:[d.file]})){say(other);return}
+  await navigator.share({files:[d.file]});
+ }catch(e){
+  if(e.name==='AbortError')return;
+  say(e.name==='NotAllowedError'&&d.file?'Ready. Tap the button again.':d.file?other:'The PDF did not load. Check the internet connection and tap again.');
+ }
+}
+function printPdf(d){
+ if(framed||apple){open(d.url,'_blank','noopener');return}
+ document.querySelectorAll('.pf').forEach(f=>f.remove());
+ const f=document.createElement('iframe');f.className='pf';f.title='PDF to print';f.src=d.url;
+ f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){say(`<a href="${d.url}" target="_blank" rel="noopener">Open the PDF in a new tab</a>`)}},300);
+ document.body.append(f);
+}
 if(/apple/i.test(navigator.vendor))document.documentElement.classList.add('apple'); /* Safari and iPad: see the print rules in journal.css */
 const framed=(()=>{try{return self!==top}catch(e){return true}})();
 function openJournal(r){
@@ -145,21 +183,21 @@ function openJournal(r){
  <span class="sets" role="group" aria-label="Journal set">${SETS.map(([s,t])=>`<a class="b" data-s="${s}" href="#${r.c.id}-journal${s}-${r.l||'a'}"${s===r.s?' aria-current="true"':''}>${t}</a>`).join('')}</span>
  <nav aria-label="Journals">${r.c.journals.map(j=>`<a class="b" data-l="${j[0].toLowerCase()}" href="#${r.c.id}-${jn}-${j[0].toLowerCase()}">${j}</a>`).join('')}</nav>
  <button class="b" id="key"></button>
- <span class="pr"><a class="b go" id="p1"></a><a class="b" id="pA">Print all 4 (PDF)</a></span></header><main id="sheets"></main>`;
+ ${paperBar(true)}</header><main id="sheets"></main>`;
  $id('jc').addEventListener('change',e=>{location.hash=e.target.value+'-'+jn});
- const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide answers':'Show answers';pdfLinks(route())};
- key.addEventListener('click',()=>{answers=!answers;draw()});draw();
+ const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide answers':'Show answers';paper(route())};
+ paperOn();key.addEventListener('click',()=>{answers=!answers;draw()});draw();
  drawJournal(r);
 }
 /* a rich task: two pages for pupils; the answers and the page of teacher notes show together */
 function openTask(r){
  view.innerHTML=`<header class="bar"><a class="b" href="#tasks">All rich tasks</a><a class="b" href="#${r.c.id}-menu">Manipulatives</a>
  <label>Chapter <select id="jc">${SITE.map(c=>`<option value="${c.id}"${c===r.c?' selected':''}>${c.n}: ${c.t}</option>`).join('')}</select></label>
- <button class="b" id="key"></button><span class="pr"><a class="b go" id="p1">Print (PDF)</a></span></header><main id="sheets"></main>`;
+ <button class="b" id="key"></button>${paperBar(false)}</header><main id="sheets"></main>`;
  $id('jc').addEventListener('change',e=>{location.hash=e.target.value+'-task'});
- const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide teacher notes':'Show teacher notes';pdf('p1',r.c.id+'-task');
+ const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide teacher notes':'Show teacher notes';paper(r);
   $id('sheets').innerHTML=TASKS[r.c.n].slice(0,answers?3:2).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
- key.addEventListener('click',()=>{answers=!answers;draw()});draw();
+ paperOn();key.addEventListener('click',()=>{answers=!answers;draw()});draw();
 }
 const put=(c,l,s)=>{$id('sheets').innerHTML=({1:JOURNALS1,2:JOURNALS2,3:JOURNALS3}[s]||JOURNALS)[c.n].filter(j=>!l||j.name[0].toLowerCase()===l).flatMap(j=>j.pages).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
 function drawJournal(r){
@@ -167,7 +205,7 @@ function drawJournal(r){
  const l=r.l||'a';put(r.c,l,r.s);scrollTo(0,0);
  document.querySelectorAll('.bar nav a').forEach(a=>a.dataset.l===l?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  document.querySelectorAll('.sets a').forEach(a=>{a.href=`#${r.c.id}-journal${a.dataset.s}-${l}`});
- pdfLinks(r);
+ paper(r);
 }
 addEventListener('hashchange',show);
 show();

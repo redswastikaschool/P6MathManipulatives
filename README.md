@@ -46,7 +46,7 @@ All three sets have a **Show answers** button. The first HP journals are kept in
 
 ## PDFs for printing
 
-The print buttons open files in `pdf/`, such as `pdf/ratio-hp-a.pdf`, `pdf/ratio-hp-all-answers.pdf` and `pdf/ratio-task.pdf`. They are made from the site's own pages, so make them again after changing a journal or a rich task.
+The print and export buttons use files in `pdf/`, such as `pdf/ratio-hp-a.pdf`, `pdf/ratio-hp-all-answers.pdf` and `pdf/ratio-task.pdf`. They are made from the site's own pages, so make them again after changing a journal or a rich task.
 
 ## After any change
 
