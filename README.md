@@ -44,6 +44,10 @@ All three sets have a **Show answers** button. The first HP journals are kept in
 
 `tasks/<chapter>.js` holds one open task for each chapter, for all three sets: two A4 pages for pupils and one page of teacher notes. `#tasks` opens the list and `#circles-task` opens one task. **Show teacher notes** also shows the answers, and printing then includes both.
 
+## PDFs for printing
+
+The print buttons open files in `pdf/`, such as `pdf/ratio-hp-a.pdf`, `pdf/ratio-hp-all-answers.pdf` and `pdf/ratio-task.pdf`. They are made from the site's own pages, so make them again after changing a journal or a rich task.
+
 ## After any change
 
 Change the number after `?v=` in `index.html` (3 places). Browsers then load the new files instead of old saved ones.

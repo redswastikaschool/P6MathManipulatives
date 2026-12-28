@@ -130,7 +130,12 @@ function drawHome(r){
  :page('home',`<div class="title"><h1>Chapters</h1></div>
   <ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`);
 }
-/* printing is blocked when the page is shown inside another page */
+/* The print buttons open ready-made PDFs from pdf/, because print() does nothing in some iPad browsers and apps.
+   A new tab is used on computers, inside another page, and in the Home Screen app, which has no Back button. */
+const pdf=(id,f)=>{const a=$id(id);a.href=`pdf/${f}${answers?'-answers':''}.pdf?${V}`;
+ const ipad=/apple/i.test(navigator.vendor)&&navigator.maxTouchPoints>0;
+ if(framed||!ipad||navigator.standalone){a.target='_blank';a.rel='noopener'}};
+const pdfLinks=r=>{if(r.v!=='journal'||!$id('p1'))return;const l=r.l||'a',f=`${r.c.id}-${{1:'original',2:'mp',3:'lp'}[r.s]||'hp'}-`;pdf('p1',f+l);pdf('pA',f+'all');$id('p1').textContent=`Print Journal ${l.toUpperCase()} (PDF)`};
 if(/apple/i.test(navigator.vendor))document.documentElement.classList.add('apple'); /* Safari and iPad: see the print rules in journal.css */
 const framed=(()=>{try{return self!==top}catch(e){return true}})();
 function openJournal(r){
@@ -140,23 +145,21 @@ function openJournal(r){
  <span class="sets" role="group" aria-label="Journal set">${SETS.map(([s,t])=>`<a class="b" data-s="${s}" href="#${r.c.id}-journal${s}-${r.l||'a'}"${s===r.s?' aria-current="true"':''}>${t}</a>`).join('')}</span>
  <nav aria-label="Journals">${r.c.journals.map(j=>`<a class="b" data-l="${j[0].toLowerCase()}" href="#${r.c.id}-${jn}-${j[0].toLowerCase()}">${j}</a>`).join('')}</nav>
  <button class="b" id="key"></button>
- ${framed?'':'<span class="pr"><button class="b go" id="p1"></button><button class="b" id="pA">Print all 4</button></span>'}</header><main id="sheets"></main>`;
+ <span class="pr"><a class="b go" id="p1"></a><a class="b" id="pA">Print all 4 (PDF)</a></span></header><main id="sheets"></main>`;
  $id('jc').addEventListener('change',e=>{location.hash=e.target.value+'-'+jn});
- const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide answers':'Show answers'};
+ const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide answers':'Show answers';pdfLinks(route())};
  key.addEventListener('click',()=>{answers=!answers;draw()});draw();
- if(!framed){$id('p1').addEventListener('click',()=>print());$id('pA').addEventListener('click',()=>{put(r.c,'',r.s);addEventListener('afterprint',()=>drawJournal(route()),{once:true});print()})}
  drawJournal(r);
 }
 /* a rich task: two pages for pupils; the answers and the page of teacher notes show together */
 function openTask(r){
  view.innerHTML=`<header class="bar"><a class="b" href="#tasks">All rich tasks</a><a class="b" href="#${r.c.id}-menu">Manipulatives</a>
  <label>Chapter <select id="jc">${SITE.map(c=>`<option value="${c.id}"${c===r.c?' selected':''}>${c.n}: ${c.t}</option>`).join('')}</select></label>
- <button class="b" id="key"></button>${framed?'':'<span class="pr"><button class="b go" id="p1">Print</button></span>'}</header><main id="sheets"></main>`;
+ <button class="b" id="key"></button><span class="pr"><a class="b go" id="p1">Print (PDF)</a></span></header><main id="sheets"></main>`;
  $id('jc').addEventListener('change',e=>{location.hash=e.target.value+'-task'});
- const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide teacher notes':'Show teacher notes';
+ const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide teacher notes':'Show teacher notes';pdf('p1',r.c.id+'-task');
   $id('sheets').innerHTML=TASKS[r.c.n].slice(0,answers?3:2).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
  key.addEventListener('click',()=>{answers=!answers;draw()});draw();
- if(!framed)$id('p1').addEventListener('click',()=>print());
 }
 const put=(c,l,s)=>{$id('sheets').innerHTML=({1:JOURNALS1,2:JOURNALS2,3:JOURNALS3}[s]||JOURNALS)[c.n].filter(j=>!l||j.name[0].toLowerCase()===l).flatMap(j=>j.pages).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
 function drawJournal(r){
@@ -164,7 +167,7 @@ function drawJournal(r){
  const l=r.l||'a';put(r.c,l,r.s);scrollTo(0,0);
  document.querySelectorAll('.bar nav a').forEach(a=>a.dataset.l===l?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  document.querySelectorAll('.sets a').forEach(a=>{a.href=`#${r.c.id}-journal${a.dataset.s}-${l}`});
- if(!framed)$id('p1').textContent=`Print Journal ${l.toUpperCase()}`;
+ pdfLinks(r);
 }
 addEventListener('hashchange',show);
 show();
