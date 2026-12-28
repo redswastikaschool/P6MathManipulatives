@@ -16,6 +16,8 @@ body{margin:0;background:#dfe3ea;color:#1b1d24;font-family:Lexend,system-ui,sans
  .bar,#ja-copyright,#note{display:none!important}
  body{background:#fff}#sheets{display:block;padding:0}
  .sheet{--z:1;break-after:page;break-inside:avoid;height:1122px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.sheet:last-child{break-after:auto}
+ /* Safari and every iPad browser can add their own margins, so the sheets are made to fit inside them. Without this, each sheet spills onto an extra page. */
+ .apple .sheet{width:636px;height:898px;margin:0 auto}.apple .sheet>div{zoom:.8;transform:none}
 }
 /* Answers: hidden until the answers button is on */
 .an{visibility:hidden}.kt{display:none}.key .an{visibility:visible}.key .kt{display:block}

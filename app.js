@@ -131,6 +131,7 @@ function drawHome(r){
   <ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`);
 }
 /* printing is blocked when the page is shown inside another page */
+if(/apple/i.test(navigator.vendor))document.documentElement.classList.add('apple'); /* Safari and iPad: see the print rules in journal.css */
 const framed=(()=>{try{return self!==top}catch(e){return true}})();
 function openJournal(r){
  const jn='journal'+r.s;
