@@ -115,7 +115,7 @@ const pic=c=>`<div class="pic" data-c="${c.id}" aria-hidden="true">${$id('pics')
 const page=(on,body)=>`<header class="site"><div><a class="name" href="#home">P6 Math Manipulatives</a>
  <nav aria-label="Main">${[['home','Chapters'],['journals','Journals']].map(([h,t])=>`<a href="#${h}"${h===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div></header><main class="wrap">${body}</main>`;
 let level=SETS[0]; /* the set that was chosen last in the list of journals */
-const ABOUT={HP:'Worked examples and harder guided steps, then a challenge page.',Original:'The first set, with open exploration and a challenge page.',MP:'Worked examples and guided steps, then practice.',LP:'A warm-up and small steps, with examples done for you.'};
+const ABOUT={HP:'Worked examples and harder guided steps, then challenge pages.',Original:'The first set, with open exploration and a challenge page.',MP:'Worked examples and guided steps, then practice.',LP:'A warm-up and small steps, with examples done for you.'};
 function drawHome(r){
  view.innerHTML=r.v==='menu'?page('home',`<a class="back" href="#home">‹ All chapters</a>
   <div class="title"><div><h1>${r.c.t}</h1><p>Chapter ${r.c.n}</p></div><a class="btn" href="#journals">Journals to print</a></div>

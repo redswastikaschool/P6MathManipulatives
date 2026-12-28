@@ -1,4 +1,4 @@
-/* Journals: two A4 pages side by side on screen, one page a sheet in print */
+/* Journals: three or four A4 pages, side by side on screen, one page a sheet in print */
 :root{color-scheme:light}
 body{margin:0;background:#dfe3ea;color:#1b1d24;font-family:Lexend,system-ui,sans-serif}
 :focus-visible{outline:3px solid #0f6bd8;outline-offset:2px}

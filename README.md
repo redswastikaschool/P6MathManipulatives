@@ -36,6 +36,8 @@ All three sets cover the same lessons.
 - **MP** has worked examples, guided steps and practice.
 - **LP** has a warm-up, smaller steps and examples that are done for you.
 
+Each journal has three or four A4 pages, with large boxes for working. Fractions word problems also have a box for a diagram, and equivalent ratios are written downwards with the × or ÷ on both sides.
+
 All three sets have a **Show answers** button. The first HP journals are kept in `journals/original` and open from a link under the list of journals (`#journals-original`). When answers are showing, printing gives the answer key.
 
 ## After any change
