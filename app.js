@@ -1,18 +1,18 @@
 /* P6 Math Manipulatives: home page, chapter pages and journals.
-   To add a chapter: add a line to SITE, then chapters/<id>.css, chapters/<id>.js, journals/<id>.js (HP), journals/original/<id>.js, journals/mp/<id>.js and journals/lp/<id>.js.
+   To add a chapter: add a line to SITE, then chapters/<id>.css, chapters/<id>.js, journals/<id>.js (HP), journals/original/<id>.js, journals/mp/<id>.js, journals/lp/<id>.js and tasks/<id>.js (rich task).
    In the journals, answers have the class "an" and show when the body has the class "key".
    After any change to the site, change the number after ?v= in index.html (3 places). */
 const SITE=[
- {"n": 1, "id": "fractions", "t": "Fractions", "tools": [["share-a-fraction", "Share a fraction"], ["groups-in-whole-numbers", "Groups in whole numbers"], ["groups-in-a-fraction", "Groups in a fraction"], ["fraction-strips", "Fraction strips"], ["turn-the-divisor-over", "Turn the divisor over"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Fraction ÷ whole", "B Whole ÷ fraction", "C Fraction ÷ fraction", "D Word problems"]},
- {"n": 2, "id": "ratio", "t": "Ratio", "tools": [["compare-quantities", "Compare quantities"], ["equivalent-ratios", "Equivalent ratios"], ["ratio-table", "Ratio table"], ["missing-numbers", "Missing numbers"], ["join-two-ratios", "Join two ratios"], ["ratio-and-fraction", "Ratio and fraction"], ["length-and-area", "Length and area"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Equivalent ratios", "B Joining two ratios", "C Ratio and fraction", "D Word problems"]},
- {"n": 3, "id": "percentage", "t": "Percentage", "tools": [["hundred-square", "Hundred square"], ["percentage-of-an-amount", "Percentage of an amount"], ["find-the-whole", "Find the whole"], ["percentage-change", "Percentage change"], ["two-changes-in-a-row", "Two changes in a row"], ["percentage-of-the-remainder", "Percentage of the remainder"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Finding the whole", "B Increase and decrease", "C Which whole", "D Word problems"]},
- {"n": 4, "id": "angles", "t": "Angles", "tools": [["angles-on-a-line", "Angles on a line or at a point"], ["vertically-opposite-angles", "Vertically opposite angles"], ["angles-in-a-triangle", "Angles in a triangle"], ["isosceles-triangle", "Isosceles triangle"], ["parallelogram-and-rhombus", "Parallelogram and rhombus"], ["trapezium", "Trapezium"], ["angles-in-polygons", "Angles in polygons"], ["many-step-figures", "Many-step figures"], ["quick-questions", "Quick questions"]], "journals": ["A Lines and triangles", "B 4-sided figures", "C Many-step figures", "D Polygons and proof"]},
- {"n": 5, "id": "circles", "t": "Circles", "tools": [["parts-of-a-circle", "Parts of a circle"], ["roll-the-circle", "Roll the circle"], ["circumference", "Circumference"], ["estimate-the-area", "Estimate the area"], ["cut-and-rearrange", "Cut and rearrange"], ["area-of-a-circle", "Area of a circle"], ["semicircle-and-quarter-circle", "Semicircle and quarter circle"], ["change-the-radius", "Change the radius"], ["composite-figures", "Composite figures"], ["quick-questions", "Quick questions"]], "journals": ["A Circumference", "B Area of a circle", "C Fractions of a circle", "D Composite figures"]},
- {"n": 6, "id": "volume", "t": "Volume", "tools": [["build-with-cubes", "Build with 1-cm cubes"], ["find-an-edge", "Find an edge"], ["edge-of-a-cube", "Edge of a cube"], ["edge-from-a-face", "Edge from a face"], ["area-of-a-face", "Area of a face"], ["water-in-a-tank", "Water in a tank"], ["change-the-edges", "Change the edges"], ["pack-the-box", "Pack the box"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Finding an edge", "B Cube and square roots", "C Area of one face", "D Water in tanks"]},
- {"n": 7, "id": "average", "t": "Average", "tools": [["even-out-the-cubes", "Even out the cubes"], ["even-out-the-water", "Even out the water"], ["find-the-average", "Find the average"], ["average-from-a-graph", "Average from a graph"], ["numbers-in-a-pattern", "Numbers in a pattern"], ["total-average-and-number", "Total, average and number"], ["one-joins-or-leaves", "One joins or leaves"], ["two-groups", "Two groups"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A What average means", "B Total, average and number", "C One joins or leaves", "D Two groups"]},
- {"n": 8, "id": "algebra", "t": "Algebra", "tools": [["what-is-in-the-box", "What is in the box?"], ["words-to-expressions", "Words to expressions"], ["simplify-with-tiles", "Simplify with tiles"], ["find-the-value", "Find the value"], ["balance-the-equation", "Balance the equation"], ["solve-with-a-bar-model", "Solve with a bar model"], ["cash-register", "Cash register"], ["magic-square", "Magic square"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Write expressions", "B Simplify", "C Find the value", "D Solve equations"]}
+ {"n": 1, "id": "fractions", "t": "Fractions", "tools": [["share-a-fraction", "Share a fraction"], ["groups-in-whole-numbers", "Groups in whole numbers"], ["groups-in-a-fraction", "Groups in a fraction"], ["fraction-strips", "Fraction strips"], ["turn-the-divisor-over", "Turn the divisor over"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Fraction ÷ whole", "B Whole ÷ fraction", "C Fraction ÷ fraction", "D Word problems"], "task": ["No Ribbon Left", "B", "Which piece lengths use up a 3 m ribbon exactly?"]},
+ {"n": 2, "id": "ratio", "t": "Ratio", "tools": [["compare-quantities", "Compare quantities"], ["equivalent-ratios", "Equivalent ratios"], ["ratio-table", "Ratio table"], ["missing-numbers", "Missing numbers"], ["join-two-ratios", "Join two ratios"], ["ratio-and-fraction", "Ratio and fraction"], ["length-and-area", "Length and area"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Equivalent ratios", "B Joining two ratios", "C Ratio and fraction", "D Word problems"], "task": ["In-Between Drinks", "A", "Mix two drinks. Which new tastes can you make?"]},
+ {"n": 3, "id": "percentage", "t": "Percentage", "tools": [["hundred-square", "Hundred square"], ["percentage-of-an-amount", "Percentage of an amount"], ["find-the-whole", "Find the whole"], ["percentage-change", "Percentage change"], ["two-changes-in-a-row", "Two changes in a row"], ["percentage-of-the-remainder", "Percentage of the remainder"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Finding the whole", "B Increase and decrease", "C Which whole", "D Word problems"], "task": ["Two Changes, One Price", "B", "A $100 price changes twice and ends at $120. How?"]},
+ {"n": 4, "id": "angles", "t": "Angles", "tools": [["angles-on-a-line", "Angles on a line or at a point"], ["vertically-opposite-angles", "Vertically opposite angles"], ["angles-in-a-triangle", "Angles in a triangle"], ["isosceles-triangle", "Isosceles triangle"], ["parallelogram-and-rhombus", "Parallelogram and rhombus"], ["trapezium", "Trapezium"], ["angles-in-polygons", "Angles in polygons"], ["many-step-figures", "Many-step figures"], ["quick-questions", "Quick questions"]], "journals": ["A Lines and triangles", "B 4-sided figures", "C Many-step figures", "D Polygons and proof"], "task": ["One Cut", "A", "Cut a triangle into two isosceles triangles with one line."]},
+ {"n": 5, "id": "circles", "t": "Circles", "tools": [["parts-of-a-circle", "Parts of a circle"], ["roll-the-circle", "Roll the circle"], ["circumference", "Circumference"], ["estimate-the-area", "Estimate the area"], ["cut-and-rearrange", "Cut and rearrange"], ["area-of-a-circle", "Area of a circle"], ["semicircle-and-quarter-circle", "Semicircle and quarter circle"], ["change-the-radius", "Change the radius"], ["composite-figures", "Composite figures"], ["quick-questions", "Quick questions"]], "journals": ["A Circumference", "B Area of a circle", "C Fractions of a circle", "D Composite figures"], "task": ["Quarter-Circle Tiles", "D", "Turn four tiles. Which perimeters can you make?"]},
+ {"n": 6, "id": "volume", "t": "Volume", "tools": [["build-with-cubes", "Build with 1-cm cubes"], ["find-an-edge", "Find an edge"], ["edge-of-a-cube", "Edge of a cube"], ["edge-from-a-face", "Edge from a face"], ["area-of-a-face", "Area of a face"], ["water-in-a-tank", "Water in a tank"], ["change-the-edges", "Change the edges"], ["pack-the-box", "Pack the box"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Finding an edge", "B Cube and square roots", "C Area of one face", "D Water in tanks"], "task": ["One Block, Three Ways", "D", "Put the same block in water in three ways. What happens?"]},
+ {"n": 7, "id": "average", "t": "Average", "tools": [["even-out-the-cubes", "Even out the cubes"], ["even-out-the-water", "Even out the water"], ["find-the-average", "Find the average"], ["average-from-a-graph", "Average from a graph"], ["numbers-in-a-pattern", "Numbers in a pattern"], ["total-average-and-number", "Total, average and number"], ["one-joins-or-leaves", "One joins or leaves"], ["two-groups", "Two groups"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A What average means", "B Total, average and number", "C One joins or leaves", "D Two groups"], "task": ["Keep It Whole", "C", "Add one card at a time. Keep the average a whole number."]},
+ {"n": 8, "id": "algebra", "t": "Algebra", "tools": [["what-is-in-the-box", "What is in the box?"], ["words-to-expressions", "Words to expressions"], ["simplify-with-tiles", "Simplify with tiles"], ["find-the-value", "Find the value"], ["balance-the-equation", "Balance the equation"], ["solve-with-a-bar-model", "Solve with a bar model"], ["cash-register", "Cash register"], ["magic-square", "Magic square"], ["word-problems", "Word problems"], ["quick-questions", "Quick questions"]], "journals": ["A Write expressions", "B Simplify", "C Find the value", "D Solve equations"], "task": ["Paths Around Ponds", "B", "How many slabs go around a row of ponds?"]}
 ];
-const CHAPTERS={},JOURNALS={},JOURNALS1={},JOURNALS2={},JOURNALS3={};
+const CHAPTERS={},JOURNALS={},JOURNALS1={},JOURNALS2={},JOURNALS3={},TASKS={};
 const SETS=[['','HP'],['2','MP'],['3','LP']],OLD=['1','Original']; /* OLD: the first journals, reached from a link under the list */
 const $id=i=>document.getElementById(i),view=$id('view');
 const PANEL=`<main id="stage" aria-live="polite"></main>
@@ -51,18 +51,18 @@ function fitPanel(signal){
  new ResizeObserver(ask).observe(p);fit();document.fonts&&document.fonts.ready.then(ask);
 }
 
-/* The address after # says what to show: #home, #journals, #journals-mp, #circles-menu, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP) */
+/* The address after # says what to show: #home, #journals, #journals-mp, #circles-menu, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP), #tasks, #circles-task */
 function route(){
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  const c=SITE.find(c=>h===c.id||h.startsWith(c.id+'-'));
  if(!c){
   const x=[...SETS,OLD].find(x=>h==='journals-'+x[1].toLowerCase()),p=SITE.find(c=>h==='home-'+c.id);
   if(x)level=x;
-  return h==='journals'||x?{v:'journals'}:p?{v:'menu',c:p}:{v:'home'};
+  return h==='journals'||x?{v:'journals'}:h==='tasks'?{v:'tasks'}:p?{v:'menu',c:p}:{v:'home'};
  }
  const rest=h.slice(c.id.length+1)
  ,j=/^journal([123])?(?:-([a-d]))?$/.exec(rest);
- if(rest==='menu')return{v:'menu',c};
+ if(rest==='menu'||rest==='task')return{v:rest,c};
  return j?{v:'journal',c,s:j[1]||'',l:j[2]||''}:{v:'chapter',c,tool:rest};
 }
 /* every file is asked for with the version of app.js in index.html, so a browser cannot mix old and new files */
@@ -76,21 +76,22 @@ const addSheet=href=>new Promise((ok,no)=>{const l=document.createElement('link'
 const useSheet=l=>{l.media='all';sheet.remove();sheet=l};
 
 let answers=false; /* stays on from one journal to the next */
-let now='',ticket=0,ctl=new AbortController();
+let was='',now='',ticket=0,ctl=new AbortController();
 async function show(){
  const r=route(),key=r.v+(r.c?r.c.n:'')+(r.s?'s'+r.s:'');
  if(key===now){if(r.v==='journal')drawJournal(r);if(r.v==='journals')drawHome(r);return}
  const t=++ticket;let l;
  try{
-  const files=/^(home|menu|journals)$/.test(r.v)?['home.css']:r.v==='journal'?['journal.css',`journals/${{1:'original/',2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
+  const files=/^(home|menu|journals|tasks)$/.test(r.v)?['home.css']:r.v==='task'?['journal.css',`tasks/${r.c.id}.js`]:r.v==='journal'?['journal.css',`journals/${{1:'original/',2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
   [l]=await Promise.all([addSheet(files[0]),files[1]&&addScript(files[1])]);
  }catch(e){if(t===ticket)$id('note').textContent='This part did not load. Check the internet connection and reload the page.';return}
  if(t!==ticket){l.remove();return}
  ctl.abort();ctl=new AbortController();now=key;$id('note').textContent='';
- if(r.v!=='journal')answers=false;
+ if(r.v!=='journal'&&r.v!=='task'||r.v==='task'&&was!=='task'||r.v==='journal'&&was==='task')answers=false;was=r.v;
  document.body.className=r.v;document.body.classList.toggle('key',answers);useSheet(l);scrollTo(0,0);
- document.title=(r.c?r.c.t+(r.v==='journal'?' journals':'')+' · ':r.v==='journals'?'Journals · ':'')+'P6 Math Manipulatives';
+ document.title=(r.c?r.c.t+(r.v==='journal'?' journals':r.v==='task'?' rich task':'')+' · ':r.v==='tasks'?'Rich tasks · ':r.v==='journals'?'Journals · ':'')+'P6 Math Manipulatives';
  if(r.v==='journal')openJournal(r);
+ else if(r.v==='task')openTask(r);
  else if(r.v==='chapter')openChapter(r.c);
  else drawHome(r);
 }
@@ -113,17 +114,19 @@ function openChapter(c){
 /* The home page, the menu of one chapter and the list of journals */
 const pic=c=>`<div class="pic" data-c="${c.id}" aria-hidden="true">${$id('pics').content.querySelector(`[data-c="${c.id}"]`).innerHTML}</div>`;
 const page=(on,body)=>`<header class="site"><div><a class="name" href="#home">P6 Math Manipulatives</a>
- <nav aria-label="Main">${[['home','Chapters'],['journals','Journals']].map(([h,t])=>`<a href="#${h}"${h===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div></header><main class="wrap">${body}</main>`;
+ <nav aria-label="Main">${[['home','Chapters'],['journals','Journals'],['tasks','Rich tasks']].map(([h,t])=>`<a href="#${h}"${h===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div></header><main class="wrap">${body}</main>`;
 let level=SETS[0]; /* the set that was chosen last in the list of journals */
 const ABOUT={HP:'Worked examples and harder guided steps, then challenge pages.',Original:'The first set, with open exploration and a challenge page.',MP:'Worked examples and guided steps, then practice.',LP:'A warm-up and small steps, with examples done for you.'};
 function drawHome(r){
  view.innerHTML=r.v==='menu'?page('home',`<a class="back" href="#home">‹ All chapters</a>
-  <div class="title"><div><h1>${r.c.t}</h1><p>Chapter ${r.c.n}</p></div><a class="btn" href="#journals">Journals to print</a></div>
+  <div class="title"><div><h1>${r.c.t}</h1><p>Chapter ${r.c.n}</p></div><div class="go"><a class="btn two" href="#${r.c.id}-task">Rich task</a><a class="btn" href="#journals">Journals to print</a></div></div>
   <div class="detail">${pic(r.c)}<ul class="list">${r.c.tools.map(([s,l])=>`<li><a href="#${r.c.id}-${s}">${l}</a></li>`).join('')}</ul></div>`)
  :r.v==='journals'?page('journals',`<div class="title"><div><h1>Journals to print</h1><p>${level[1]}: ${ABOUT[level[1]]}</p></div>
   <div class="sets" role="group" aria-label="Journal set">${SETS.map(x=>`<a href="#journals-${x[1].toLowerCase()}"${x===level?' aria-current="true"':''}>${x[1]}</a>`).join('')}</div></div>
   <table><thead><tr><th scope="col">Chapter</th>${['A','B','C','D'].map(l=>`<th scope="col">Journal ${l}</th>`).join('')}</tr></thead>
   <tbody>${SITE.map(c=>`<tr><th scope="row">${c.n}. ${c.t}</th>${c.journals.map(j=>`<td><a href="#${c.id}-journal${level[0]}-${j[0].toLowerCase()}"><b>${j[0]}</b>${j.slice(2)}</a></td>`).join('')}</tr>`).join('')}</tbody></table>${level===OLD?'':'<p class="old"><a href="#journals-original">Original journals</a></p>'}`)
+ :r.v==='tasks'?page('tasks',`<div class="title"><div><h1>Rich tasks</h1><p>One open task for each chapter, for HP, MP and LP. Two pages to print, with teacher notes.</p></div></div>
+  <ul class="cards tlist">${SITE.map(c=>`<li><a href="#${c.id}-task">${pic(c)}<small>${c.n}. ${c.t}</small><strong>${c.task[0]}</strong><p>${c.task[2]}</p><em>Use after Journal ${c.task[1]}</em></a></li>`).join('')}</ul>`)
  :page('home',`<div class="title"><h1>Chapters</h1></div>
   <ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`);
 }
@@ -142,6 +145,17 @@ function openJournal(r){
  key.addEventListener('click',()=>{answers=!answers;draw()});draw();
  if(!framed){$id('p1').addEventListener('click',()=>print());$id('pA').addEventListener('click',()=>{put(r.c,'',r.s);addEventListener('afterprint',()=>drawJournal(route()),{once:true});print()})}
  drawJournal(r);
+}
+/* a rich task: two pages for pupils; the answers and the page of teacher notes show together */
+function openTask(r){
+ view.innerHTML=`<header class="bar"><a class="b" href="#tasks">All rich tasks</a><a class="b" href="#${r.c.id}-menu">Manipulatives</a>
+ <label>Chapter <select id="jc">${SITE.map(c=>`<option value="${c.id}"${c===r.c?' selected':''}>${c.n}: ${c.t}</option>`).join('')}</select></label>
+ <button class="b" id="key"></button>${framed?'':'<span class="pr"><button class="b go" id="p1">Print</button></span>'}</header><main id="sheets"></main>`;
+ $id('jc').addEventListener('change',e=>{location.hash=e.target.value+'-task'});
+ const key=$id('key'),draw=()=>{document.body.classList.toggle('key',answers);key.setAttribute('aria-pressed',answers);key.textContent=answers?'Hide teacher notes':'Show teacher notes';
+  $id('sheets').innerHTML=TASKS[r.c.n].slice(0,answers?3:2).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
+ key.addEventListener('click',()=>{answers=!answers;draw()});draw();
+ if(!framed)$id('p1').addEventListener('click',()=>print());
 }
 const put=(c,l,s)=>{$id('sheets').innerHTML=({1:JOURNALS1,2:JOURNALS2,3:JOURNALS3}[s]||JOURNALS)[c.n].filter(j=>!l||j.name[0].toLowerCase()===l).flatMap(j=>j.pages).map(p=>`<section class="sheet"><div>${p}</div></section>`).join('')};
 function drawJournal(r){

@@ -40,6 +40,10 @@ Each journal has two to four A4 pages, with a box for working only where pupils 
 
 All three sets have a **Show answers** button. The first HP journals are kept in `journals/original` and open from a link under the list of journals (`#journals-original`). When answers are showing, printing gives the answer key.
 
+## Rich tasks
+
+`tasks/<chapter>.js` holds one open task for each chapter, for all three sets: two A4 pages for pupils and one page of teacher notes. `#tasks` opens the list and `#circles-task` opens one task. **Show teacher notes** also shows the answers, and printing then includes both.
+
 ## After any change
 
 Change the number after `?v=` in `index.html` (3 places). Browsers then load the new files instead of old saved ones.
