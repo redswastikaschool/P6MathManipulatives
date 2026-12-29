@@ -18,7 +18,7 @@ const $id=i=>document.getElementById(i),view=$id('view');
 const PANEL=`<main id="stage" aria-live="polite"></main>
 <aside id="panel" aria-label="Settings">
  <div class="ph"><b>Settings</b><button class="icon" id="hidePanel" aria-label="Hide settings" title="Hide settings">⟩</button></div>
- <div class="grid2"><a class="btn ghost" id="goHome" href="#home">All chapters</a><a class="btn ghost" id="goJournal">Journals</a></div>
+ <div class="grid2"><a class="btn ghost" id="goHome" href="#chapters">All chapters</a><a class="btn ghost" id="goJournal">Journals</a></div>
  <div class="menu">
   <label class="f"><span>Chapter</span><select id="chap"></select></label>
   <label class="f"><span>Manipulative</span><select id="tool"></select></label>
@@ -51,14 +51,14 @@ function fitPanel(signal){
  new ResizeObserver(ask).observe(p);fit();document.fonts&&document.fonts.ready.then(ask);
 }
 
-/* The address after # says what to show: #home, #journals, #journals-mp, #circles-menu, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP), #tasks, #circles-task */
+/* The address after # says what to show: #home, #chapters, #tour, #start and #guide (parts of the home page), #journals, #journals-mp, #circles-menu, #circles, #circles-area-of-a-circle, #circles-journal-b, #circles-journal2-b (MP), #circles-journal3-b (LP), #tasks, #circles-task */
 function route(){
  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
  const c=SITE.find(c=>h===c.id||h.startsWith(c.id+'-'));
  if(!c){
   const x=[...SETS,OLD].find(x=>h==='journals-'+x[1].toLowerCase()),p=SITE.find(c=>h==='home-'+c.id);
   if(x)level=x;
-  return h==='journals'||x?{v:'journals'}:h==='tasks'?{v:'tasks'}:p?{v:'menu',c:p}:{v:'home'};
+  return h==='journals'||x?{v:'journals'}:h==='tasks'?{v:'tasks'}:p?{v:'menu',c:p}:{v:'home',at:/^(chapters|tour|start|guide)$/.test(h)?h:''};
  }
  const rest=h.slice(c.id.length+1)
  ,j=/^journal([123])?(?:-([a-d]))?$/.exec(rest);
@@ -79,7 +79,7 @@ let answers=false; /* stays on from one journal to the next */
 let was='',now='',ticket=0,ctl=new AbortController();
 async function show(){
  const r=route(),key=r.v+(r.c?r.c.n:'')+(r.s?'s'+r.s:'');
- if(key===now){if(r.v==='journal')drawJournal(r);if(r.v==='journals')drawHome(r);return}
+ if(key===now){if(r.v==='journal')drawJournal(r);if(r.v==='journals')drawHome(r);if(r.v==='home'&&!r.at)scrollTo(0,0);return}
  const t=++ticket;let l;
  try{
   const files=/^(home|menu|journals|tasks)$/.test(r.v)?['home.css']:r.v==='task'?['journal.css',`tasks/${r.c.id}.js`]:r.v==='journal'?['journal.css',`journals/${{1:'original/',2:'mp/',3:'lp/'}[r.s]||''}${r.c.id}.js`]:[`chapters/${r.c.id}.css`,`chapters/${r.c.id}.js`];
@@ -113,13 +113,65 @@ function openChapter(c){
 }
 /* The home page, the menu of one chapter and the list of journals */
 const pic=c=>`<div class="pic" data-c="${c.id}" aria-hidden="true">${$id('pics').content.querySelector(`[data-c="${c.id}"]`).innerHTML}</div>`;
-const page=(on,body)=>`<header class="site"><div><a class="name" href="#home">P6 Math Manipulatives</a>
- <nav aria-label="Main">${[['home','Chapters'],['journals','Journals'],['tasks','Rich tasks']].map(([h,t])=>`<a href="#${h}"${h===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div></header><main class="wrap">${body}</main>`;
+const site=(on,body)=>`<header class="site"><div class="wrap"><a class="brand" href="#home"><img src="icons/icon-192.png" alt="" width="40" height="40">P6 Math</a>
+ <nav aria-label="Main">${[['chapters','Chapters'],['journals','Journals'],['tasks','Rich tasks'],['guide','Guide']].map(([h,t])=>`<a href="#${h}"${h===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav><a class="b1" href="#chapters">Choose a chapter</a></div></header>${body}
+ <footer><div class="wrap"><span>© 2027 Jasper Ang · P6 Math Manipulatives</span><a href="https://redswastikaschool.github.io/ClassNest/">ClassNest, the classroom app</a></div></footer>`;
+const page=(on,body)=>site(on,`<main class="sub"><div class="wrap">${body}</div></main>`);
+const cards=()=>`<ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`;
+const head=(e,h,t)=>`<div class="sh"><span class="eyebrow">${e}</span><h2>${h}</h2><p>${t}</p></div>`;
+/* pictures in shots/ are photographs of this site */
+const TOUR=[['🧩','Manipulatives','circles','Cut, drag and shade figures on the board. Move one step at a time, with random numbers or your own.','The Cut and rearrange activity: a circle cut into equal parts'],
+ ['💡','Steps and answers','algebra','Press Next step to build the solution with your class. Hide parts of it as blanks, then tap to show them.','The Balance the equation activity with its steps'],
+ ['📝','Journals','journal','Printable pages for HP, MP and LP. Show the answers on the screen, or print them as an answer key.','An MP Ratio journal with the answers showing'],
+ ['🔎','Rich tasks','task','One open task for each chapter that every pupil can start, with teacher notes.','The Quarter-Circle Tiles rich task']];
+const ASK=[['How do I use an activity in class?','<p>Choose a chapter, then a manipulative. Press <b>Next step</b> to go through it. You can also use the → and ← keys. The settings on the right change the numbers.</p><p>Press <b>Full screen</b> for the projector, or hide the settings to give the figure more room.</p>'],
+ ['How do I use my own numbers?','<p>Type them in the settings and press <b>Show these numbers</b>. Many activities also have <b>Random numbers</b>.</p>'],
+ ['Which journal set should I choose?','<p><b>HP</b> has worked examples and harder guided steps, then challenge pages. <b>MP</b> has worked examples and guided steps, then practice. <b>LP</b> has a warm-up, small steps and examples done for you.</p><p>All three sets cover the same lessons, so you can use them together in one class.</p>'],
+ ['How do I print or save a journal?','<p>Open the journal and choose one journal or <b>All 4 journals</b>.</p><p>On an iPad, tap <b>Print or save</b>, then <b>Print</b> or <b>Save to Files</b>. On a computer, press <b>Print</b> or <b>Export PDF</b>.</p>'],
+ ['Where are the answers?','<p>Press <b>Show answers</b> in a journal, or <b>Show teacher notes</b> in a rich task. If you print while they are showing, you get the answer key. Pupils who open this site can use these buttons too.</p>'],
+ ['Can I use it on my iPad or phone?','<p>Yes. On an iPad or iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b> to open it like an app.</p>'],
+ ['Something looks old or does not load. What should I try?','<p>Reload the page once. If you use the Home Screen icon, close the app fully and open it again. The site needs an internet connection.</p>']];
+const skip={get:()=>{try{return localStorage.getItem('p6-skip-intro')==='1'}catch(e){return false}},set:on=>{try{on?localStorage.setItem('p6-skip-intro','1'):localStorage.removeItem('p6-skip-intro')}catch(e){}}};
+const landing=()=>site('home',`<main>
+<div class="hero"><div class="wrap"><div>
+ <span class="pill"><b>PRIMARY 6</b> Built for Singapore classrooms</span>
+ <h1>P6 maths your class <em>can see and move.</em></h1>
+ <p class="lead">Digital manipulatives for the board, journals for every ability, and a rich task for each chapter. Pick a chapter and start teaching.</p>
+ <div class="cta"><a class="b1" href="#chapters">Choose a chapter</a><a class="b2" href="#tour">Take the tour</a></div>
+ <p class="fine">Nothing to install and no sign-in. It works on school laptops, iPads and phones.</p>
+ <label class="skip"><input type="checkbox" id="skip"${skip.get()?' checked':''}> Go straight to the chapters next time</label>
+</div><div class="shots">
+ <div class="laptop"><div aria-hidden="true"><i></i><i></i><i></i></div><img src="${ver('shots/average.jpg')}" width="1400" height="875" alt="The Even out the cubes activity: four towers of coloured cubes"></div>
+ <div class="phone"><img src="${ver('shots/phone.jpg')}" width="520" height="960" alt="An activity on a phone"></div>
+</div></div></div>
+<div class="strip"><div class="wrap">
+ <div><span style="background:#e6fbf8">🧩</span>${SITE.reduce((n,c)=>n+c.tools.length,0)} manipulatives for the board</div>
+ <div><span style="background:#f1ebff">📝</span>Journals for HP, MP and LP</div>
+ <div><span style="background:#fff5d6">💡</span>Answers when you want them</div>
+ <div><span style="background:#ffe8f1">📱</span>Laptop, iPad and phone</div>
+</div></div>
+<section id="chapters"><div class="wrap">${head('Chapters','What are you teaching today?','Eight chapters, each with activities for the board.')}${cards()}</div></section>
+<section id="tour" class="white"><div class="wrap">${head('Tour','See it in action','From the board to the worksheet.')}
+ <div class="tour"><div class="ttabs" role="tablist" aria-label="Tour">${TOUR.map((t,i)=>`<button class="ttab" role="tab" id="tt${i}" aria-controls="tp" aria-selected="${!i}" tabindex="${i?-1:0}"><b><span aria-hidden="true">${t[0]}</span>${t[1]}</b><p>${t[3]}</p></button>`).join('')}</div>
+ <div class="tview" role="tabpanel" id="tp" aria-labelledby="tt0"><img id="ti" src="${ver(`shots/${TOUR[0][2]}.jpg`)}" width="1400" height="875" alt="${TOUR[0][4]}"></div></div></div></section>
+<section><div class="wrap">${head('Journals','One lesson, three levels','The same ideas for every pupil, with the right amount of help.')}
+ <div class="three">${[['HP','#fff5d6','Worked examples and harder guided steps, then challenge pages.'],['MP','#e6fbf8','Worked examples and guided steps, then practice.'],['LP','#f1ebff','A warm-up and small steps, with examples done for you.']].map(([n,c,t])=>`<a class="feat" href="#journals-${n.toLowerCase()}"><div class="ic" style="background:${c}">${n}</div><h3>${n} journals</h3><p>${t}</p><span>See the ${n} journals</span></a>`).join('')}</div></div></section>
+<section id="start" class="white"><div class="wrap">${head('Get started','Ready in a minute','No accounts and no set-up.')}
+ <div class="steps"><div class="step"><h3>Choose a chapter</h3><p>Pick the chapter and the activity for your lesson.</p></div><div class="step"><h3>Teach on the board</h3><p>Go one step at a time and let pupils drag, cut and shade.</p></div><div class="step"><h3>Give out the journals</h3><p>Print the HP, MP or LP pages that go with the lesson.</p></div><div class="step"><h3>Go deeper</h3><p>End the chapter with its rich task.</p></div></div></div></section>
+<section id="guide"><div class="wrap">${head('How-to guide','Quick answers','The most common questions from teachers.')}<div class="guide">${ASK.map(([q,a],i)=>`<details${i?'':' open'}><summary>${q}</summary><div>${a}</div></details>`).join('')}</div></div></section>
+<div class="final" style="padding-top:0"><div class="wrap"><div class="band"><h2>Ready for your next lesson?</h2><p>Pick a chapter and put it on the board.</p><a class="b1" href="#chapters">Choose a chapter</a></div></div></div></main>`);
+function openLanding(at){
+ view.innerHTML=landing();$id('skip').addEventListener('change',e=>skip.set(e.target.checked));
+ const tabs=[...view.querySelectorAll('.ttab')],pick=i=>{tabs.forEach((t,n)=>{t.setAttribute('aria-selected',n===i);t.tabIndex=n===i?0:-1});$id('ti').src=ver(`shots/${TOUR[i][2]}.jpg`);$id('ti').alt=TOUR[i][4];$id('tp').setAttribute('aria-labelledby','tt'+i)};
+ tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(i));t.addEventListener('keydown',e=>{const d=/ArrowDown|ArrowRight/.test(e.key)?1:/ArrowUp|ArrowLeft/.test(e.key)?-1:0;if(d){e.preventDefault();const n=(i+d+tabs.length)%tabs.length;pick(n);tabs[n].focus()}})});
+ if(at)$id(at).scrollIntoView({behavior:'instant'});
+}
 let level=SETS[0]; /* the set that was chosen last in the list of journals */
 const ABOUT={HP:'Worked examples and harder guided steps, then challenge pages.',Original:'The first set, with open exploration and a challenge page.',MP:'Worked examples and guided steps, then practice.',LP:'A warm-up and small steps, with examples done for you.'};
 function drawHome(r){
- view.innerHTML=r.v==='menu'?page('home',`<a class="back" href="#home">‹ All chapters</a>
-  <div class="title"><div><h1>${r.c.t}</h1><p>Chapter ${r.c.n}</p></div><div class="go"><a class="btn two" href="#${r.c.id}-task">Rich task</a><a class="btn" href="#journals">Journals to print</a></div></div>
+ if(r.v==='home')return openLanding(r.at);
+ view.innerHTML=r.v==='menu'?page('chapters',`<a class="back" href="#chapters">‹ All chapters</a>
+  <div class="title"><div><h1>${r.c.t}</h1><p>Chapter ${r.c.n}</p></div><div class="go"><a class="b2" href="#${r.c.id}-task">Rich task</a><a class="b1" href="#journals">Journals to print</a></div></div>
   <div class="detail">${pic(r.c)}<ul class="list">${r.c.tools.map(([s,l])=>`<li><a href="#${r.c.id}-${s}">${l}</a></li>`).join('')}</ul></div>`)
  :r.v==='journals'?page('journals',`<div class="title"><div><h1>Journals to print</h1><p>${level[1]}: ${ABOUT[level[1]]}</p></div>
   <div class="sets" role="group" aria-label="Journal set">${SETS.map(x=>`<a href="#journals-${x[1].toLowerCase()}"${x===level?' aria-current="true"':''}>${x[1]}</a>`).join('')}</div></div>
@@ -127,8 +179,7 @@ function drawHome(r){
   <tbody>${SITE.map(c=>`<tr><th scope="row">${c.n}. ${c.t}</th>${c.journals.map(j=>`<td><a href="#${c.id}-journal${level[0]}-${j[0].toLowerCase()}"><b>${j[0]}</b>${j.slice(2)}</a></td>`).join('')}</tr>`).join('')}</tbody></table>${level===OLD?'':'<p class="old"><a href="#journals-original">Original journals</a></p>'}`)
  :r.v==='tasks'?page('tasks',`<div class="title"><div><h1>Rich tasks</h1><p>One open task for each chapter, for HP, MP and LP. Two pages to print, with teacher notes.</p></div></div>
   <ul class="cards tlist">${SITE.map(c=>`<li><a href="#${c.id}-task">${pic(c)}<small>${c.n}. ${c.t}</small><strong>${c.task[0]}</strong><p>${c.task[2]}</p><em>Use after Journal ${c.task[1]}</em></a></li>`).join('')}</ul>`)
- :page('home',`<div class="title"><h1>Chapters</h1></div>
-  <ul class="cards">${SITE.map(c=>`<li><a href="#${c.id}-menu">${pic(c)}<small>Chapter ${c.n}</small><strong>${c.t}</strong></a></li>`).join('')}</ul>`);
+ :'';
 }
 /* Printing uses the ready-made PDFs in pdf/, and the page itself never changes to a PDF, because the Home Screen app has no Back button.
    iPad, iPhone, Android: one button opens the share menu (Print, Save to Files). Computers: Print opens the print window, Export downloads.
@@ -207,5 +258,6 @@ function drawJournal(r){
  document.querySelectorAll('.sets a').forEach(a=>{a.href=`#${r.c.id}-journal${a.dataset.s}-${l}`});
  paper(r);
 }
+if(!location.hash&&skip.get())history.replaceState(null,'','#chapters'); /* the tick box on the home page */
 addEventListener('hashchange',show);
 show();
